@@ -1,0 +1,15 @@
+version: 2
+
+sources:
+  - name: raw
+    database: ECOMMERCE
+    schema: RAW
+    loaded_at_field: _loaded_at
+    freshness:
+      warn_after: {count: 36, period: hour}
+      error_after: {count: 72, period: hour}
+    tables:
+      - name: raw_customers
+      - name: raw_products
+      - name: raw_orders
+      - name: raw_order_items

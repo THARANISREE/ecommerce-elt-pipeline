@@ -1,0 +1,48 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: One row per customer with order history attributes.
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+  - name: dim_products
+    description: One row per product with a price tier.
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+  - name: dim_date
+    columns:
+      - name: date_day
+        data_tests: [unique, not_null]
+  - name: fct_orders
+    description: One row per order (grain = order_id). Incremental MERGE.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_customers'), field: customer_id}
+      - name: order_date
+        data_tests:
+          - relationships: {to: ref('dim_date'), field: date_day}
+      - name: net_amount
+        data_tests: [not_null, non_negative]
+  - name: fct_order_items
+    description: One row per order line (grain = order_item_id). Incremental MERGE.
+    columns:
+      - name: order_item_id
+        data_tests: [unique, not_null]
+      - name: order_id
+        data_tests:
+          - relationships: {to: ref('fct_orders'), field: order_id}
+      - name: product_id
+        data_tests:
+          - relationships: {to: ref('dim_products'), field: product_id}
+  - name: rpt_daily_sales
+    columns:
+      - name: order_date
+        data_tests: [unique, not_null]
+      - name: net_revenue
+        data_tests: [non_negative]
